@@ -151,6 +151,8 @@ a:not(.btn):not(.brand):not([data-tab]){color:var(--accent)}
 .year summary span:first-child::before{content:"›";display:inline-block;width:18px;color:var(--ink-3);transition:transform .15s}
 .year[open] summary span:first-child::before{transform:rotate(90deg) translate(2px,4px)}
 .year[open] summary{border-bottom:1px solid var(--line)}
+.calcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px;margin-top:24px}
+.calcs .settings-card{margin:0;align-content:start}
 .search-in{margin-bottom:12px}
 .item{padding:14px;margin-bottom:10px;display:grid;gap:10px}
 .item-top{display:flex;gap:14px}
@@ -217,6 +219,21 @@ ol.steps .input-btn{margin-top:8px}
     <div class="nav-btns"><a class="btn primary" href="#inventory">Inventory List</a><a class="btn" href="#sold">Sold Items</a></div>
     <div class="title-row"><h2>Profit by year and month</h2></div>
     <div id="h-years"></div>
+    <div class="calcs">
+    <div class="card settings-card" id="calc-pp">
+      <h3>Paypal G&amp;S Calculator</h3>
+      <div><label class="f" for="pp-in">Price you want to end up with</label><div class="prefix"><span>$</span><input class="in" id="pp-in" type="number" min="0" step="0.01" inputmode="decimal" autocomplete="off"></div></div>
+      <div class="summary" id="pp-out" aria-live="polite"></div>
+      <button class="btn" id="pp-copy" disabled>Copy total</button>
+    </div>
+    <div class="card settings-card" id="calc-vm">
+      <h3>Venmo G&amp;S Calculator</h3>
+      <div><label class="f" for="vm-kind">Venmo account type</label><select class="in" id="vm-kind"><option value="personal">Personal (2.99%)</option><option value="business">Business profile (1.9% + $0.10)</option></select></div>
+      <div><label class="f" for="vm-in">Price you want to end up with</label><div class="prefix"><span>$</span><input class="in" id="vm-in" type="number" min="0" step="0.01" inputmode="decimal" autocomplete="off"></div></div>
+      <div class="summary" id="vm-out" aria-live="polite"></div>
+      <button class="btn" id="vm-copy" disabled>Copy total</button>
+    </div>
+    </div>
   </section>
 
   <section data-view="inventory">
@@ -350,12 +367,12 @@ async function copy(text, what){
 function notice(msg){ $('#notice span').textContent = msg; $('#notice').classList.toggle('hide', !msg); }
 
 /* What to ask the buyer for so that, after PayPal takes its cut of the whole payment, price + shipping is left. */
-function gsQuote(price, ship){
-  const {feePct, feeFixed} = D.settings, base = r2(price + ship);
-  if (base <= 0) return {base, total: 0, fee: 0};
+function gsQuote(price, ship){ return grossUp(r2(price + ship), D.settings.feePct, D.settings.feeFixed); }
+function grossUp(base, pct, fixed){
+  if (base <= 0) return {base: 0, total: 0, fee: 0};
   // Start just below the answer and step up a cent at a time until the seller is left with the full amount.
-  let total = Math.floor((base + feeFixed) / (1 - feePct / 100) * 100) / 100;
-  while (r2(total - r2(total * feePct / 100 + feeFixed)) < base) total = r2(total + 0.01);
+  let total = Math.floor((base + fixed) / (1 - pct / 100) * 100) / 100;
+  while (r2(total - r2(total * pct / 100 + fixed)) < base) total = r2(total + 0.01);
   return {base, total, fee: r2(total - base)};
 }
 
@@ -424,6 +441,7 @@ function renderHome(){
     stat('This month', money(sum(sold.filter(s => s.soldDate.slice(0,7) === now.slice(0,7)), profitOf))) +
     stat('This year', money(sum(sold.filter(s => s.soldDate.slice(0,4) === now.slice(0,4)), profitOf))) +
     stat('Owed to clients', money(sum(sold.filter(s => !s.paidDate), owedOf)));
+  calcUpdate('pp'); calcUpdate('vm');
   const years = [...new Set(sold.map(s => s.soldDate.slice(0,4)))].sort().reverse();
   $('#h-years').innerHTML = years.length ? years.map((y, i) => {
     const inYear = sold.filter(s => s.soldDate.startsWith(y));
@@ -563,6 +581,24 @@ function gsUpdate(){
 $('#gs-price').oninput = $('#gs-ship').oninput = gsUpdate;
 $('#gs-copy').onclick = () => copy(gsUpdate().total.toFixed(2), 'Total copied');
 onSubmit('#dlg-gs', async () => { await sync('quote', {id: cur.id, agreedPrice: $('#gs-price').value, shippingQuote: $('#gs-ship').value}); toast('Quote saved'); });
+
+/* Flat-price calculators on the landing page */
+const VENMO = {personal: [2.99, 0], business: [1.9, 0.10]};   // venmo.com/resources/our-fees, December 2026
+const VENMO_KIND = 'tackSales.venmoKind';
+const calcRate = {pp: () => [D.settings.feePct, D.settings.feeFixed], vm: () => VENMO[$('#vm-kind').value]};
+function calcUpdate(k){
+  const [pct, fixed] = calcRate[k](), q = grossUp(r2(num($(`#${k}-in`).value)), pct, fixed);
+  $(`#${k}-out`).innerHTML = `<div class="row"><span>${k === 'pp' ? 'PayPal' : 'Venmo'} fee (${pct}%${fixed ? ' + ' + money(fixed) : ''})</span><span>${money(q.fee)}</span></div>
+    <div class="row total"><span>Tell the buyer</span><span>${money(q.total)}</span></div>`;
+  $(`#${k}-copy`).disabled = !q.total;
+  return q;
+}
+for (const k of ['pp', 'vm']) {
+  $(`#${k}-in`).oninput = () => calcUpdate(k);
+  $(`#${k}-copy`).onclick = () => copy(calcUpdate(k).total.toFixed(2), 'Total copied');
+}
+if (localStorage.getItem(VENMO_KIND) === 'business') $('#vm-kind').value = 'business';
+$('#vm-kind').onchange = e => { localStorage.setItem(VENMO_KIND, e.target.value); calcUpdate('vm'); };
 
 /* Sold: Final Information */
 function soldUpdate(){
