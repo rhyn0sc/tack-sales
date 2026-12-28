@@ -140,6 +140,8 @@ main.wrap{padding:18px 16px 24px}
 @media (max-width:520px){.stat{padding:10px}.stat .v{font-size:18px}}
 nav.tabs svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 a:not(.btn):not(.brand):not([data-tab]){color:var(--accent)}
+.ship{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:10px}
+.ship .btn{white-space:nowrap}
 .hero{padding:22px 18px;text-align:center;margin-bottom:10px}
 .hero .k{color:var(--ink-2);font-weight:600}
 .hero .v{font-size:44px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
@@ -214,6 +216,7 @@ ol.steps .input-btn{margin-top:8px}
   <div class="card empty hide app" id="loading">Loading…</div>
 
   <section data-view="home">
+    <div class="card ship"><div class="grow"><b>Need a shipping price?</b><div class="muted small">Opens Pirate Ship in a new tab</div></div><a class="btn primary" id="ship-quote" href="https://www.pirateship.com/" target="_blank" rel="noopener">Shipping Quote</a></div>
     <div class="card hero"><div class="k">Total profit</div><div class="v" id="h-total"></div><div class="muted small" id="h-sub"></div></div>
     <div class="stats" id="h-stats"></div>
     <div class="nav-btns"><a class="btn primary" href="#inventory">Inventory List</a><a class="btn" href="#sold">Sold Items</a></div>
