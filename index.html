@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a4a2a">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Tack Sales</title>
+<style>
+:root{
+  --bg:#f7f2ea; --surface:#fffdf9; --surface-2:#f1e9dd; --line:#e3d7c6;
+  --ink:#2b2118; --ink-2:#6b5a49; --ink-3:#998772;
+  --accent:#7a4a2a; --accent-ink:#fff; --accent-soft:#f0e0d2;
+  --good:#2f6b45; --good-soft:#dcefe2; --warn:#a1621a; --warn-soft:#f8e8cf; --bad:#a3352b; --bad-soft:#f6dcd8;
+  --shadow:0 1px 2px rgba(60,40,20,.06),0 4px 14px rgba(60,40,20,.06);
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1b1713; --surface:#25201b; --surface-2:#2e2822; --line:#3c342c;
+    --ink:#f1e8dc; --ink-2:#c2b3a1; --ink-3:#8f806f;
+    --accent:#d39a6a; --accent-ink:#1b1713; --accent-soft:#3a2c21;
+    --good:#7fc79a; --good-soft:#223529; --warn:#e0a85c; --warn-soft:#3a2e1c; --bad:#ec8f84; --bad-soft:#3d2422;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1b1713; --surface:#25201b; --surface-2:#2e2822; --line:#3c342c;
+  --ink:#f1e8dc; --ink-2:#c2b3a1; --ink-3:#8f806f;
+  --accent:#d39a6a; --accent-ink:#1b1713; --accent-soft:#3a2c21;
+  --good:#7fc79a; --good-soft:#223529; --warn:#e0a85c; --warn-soft:#3a2e1c; --bad:#ec8f84; --bad-soft:#3d2422;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{margin:0;line-height:1.2}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:12px;height:58px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.brand svg{width:28px;height:28px;color:var(--accent)}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:600;font-size:15px;min-height:42px;text-decoration:none;color:var(--ink)}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.danger{color:var(--bad)}
+.btn.small{min-height:34px;padding:5px 10px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+main{padding:18px 0 24px}
+section[data-view]{display:none}
+section[data-view].on{display:block}
+.title-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:6px 0 14px}
+.title-row h2{font-size:22px}
+.muted{color:var(--ink-2)} .faint{color:var(--ink-3)} .small{font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.stat{padding:12px 14px}
+.stat .k{font-size:13px;color:var(--ink-2)}
+.stat .v{font-size:24px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.empty{padding:34px 18px;text-align:center;color:var(--ink-2)}
+.empty svg{width:48px;height:48px;color:var(--ink-3);margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--ink-2);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:last-child td{border-bottom:0}
+.table-card{overflow:hidden}
+.table-scroll{overflow-x:auto}
+
+/* forms */
+label.f{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:4px}
+.in{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;min-height:44px;outline:none}
+.in:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+textarea.in{min-height:70px;resize:vertical}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr 1fr}
+@media (max-width:520px){.g3{grid-template-columns:1fr 1fr}.g3>.full-sm{grid-column:1/-1}}
+.input-btn{display:flex;gap:8px}
+.input-btn .in{flex:1}
+.prefix{position:relative}
+.prefix span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink-3);pointer-events:none}
+.prefix .in{padding-left:24px}
+.suffix{position:relative}
+.suffix span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--ink-3);pointer-events:none;font-size:14px}
+.suffix .in{padding-right:44px}
+.check{display:flex;gap:10px;align-items:center;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--accent)}
+.summary{border-radius:12px;background:var(--accent-soft);padding:12px 14px;display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.summary .row{display:flex;justify-content:space-between;gap:10px}
+.summary .total{font-size:20px;font-weight:800;border-top:1px solid color-mix(in srgb,var(--accent) 30%,transparent);padding-top:6px;margin-top:4px}
+.why{font-size:13px;color:var(--ink-2)}
+.status-line{font-size:13px;min-height:18px;color:var(--ink-2)}
+.status-line.err{color:var(--bad)}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:12px}
+legend{font-weight:700;font-size:16px;margin-bottom:8px;padding:0}
+.settings-card{padding:16px;margin-bottom:14px;display:grid;gap:12px}
+.settings-card h3{font-size:17px}
+.example{font-size:14px;background:var(--surface-2);border-radius:10px;padding:10px 12px}
+
+dialog{border:0;padding:0;border-radius:18px;background:var(--surface);color:var(--ink);width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(30,20,10,.45)}
+dialog form{display:flex;flex-direction:column;max-height:calc(100dvh - 24px)}
+.dlg-head{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.dlg-head h3{font-size:18px;flex:1}
+.dlg-body{padding:16px;overflow:auto;display:grid;gap:14px}
+.dlg-foot{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line);align-items:center}
+@media (max-width:560px){
+  dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}
+  dialog form{max-height:100dvh;height:100%}
+  .dlg-body{flex:1}
+  .dlg-foot{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .wrap{display:grid;grid-template-columns:repeat(4,1fr);height:64px;padding:0}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--ink-3);text-decoration:none}
+nav.tabs a svg{width:24px;height:24px}
+nav.tabs a.on{color:var(--accent)}
+@media (min-width:900px){.fab{right:calc(50% - 380px + 16px)}}
+.toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:50;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.hide{display:none!important}
+
+
+/* tack sales */
+.grow{flex:1;min-width:0}
+p{margin:0}
+.hide{display:none!important}
+body.setup .app{display:none!important}
+.brand{color:inherit;text-decoration:none}
+main.wrap{padding:18px 16px 24px}
+.dlg-body{align-content:start}
+.stats{grid-template-columns:repeat(3,1fr);gap:8px}
+@media (max-width:520px){.stat{padding:10px}.stat .v{font-size:18px}}
+nav.tabs svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+a:not(.btn):not(.brand):not([data-tab]){color:var(--accent)}
+.hero{padding:22px 18px;text-align:center;margin-bottom:10px}
+.hero .k{color:var(--ink-2);font-weight:600}
+.hero .v{font-size:44px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.nav-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+.nav-btns .btn{min-height:54px;font-size:17px}
+.year{margin-bottom:10px;overflow:hidden}
+.year summary{display:flex;justify-content:space-between;padding:14px 12px;font-weight:700;font-size:18px;cursor:pointer;font-variant-numeric:tabular-nums;list-style:none}
+.year summary::-webkit-details-marker{display:none}
+.year summary span:first-child::before{content:"›";display:inline-block;width:18px;color:var(--ink-3);transition:transform .15s}
+.year[open] summary span:first-child::before{transform:rotate(90deg) translate(2px,4px)}
+.year[open] summary{border-bottom:1px solid var(--line)}
+.search-in{margin-bottom:12px}
+.item{padding:14px;margin-bottom:10px;display:grid;gap:10px}
+.item-top{display:flex;gap:14px}
+.item .name{font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.price{text-align:right;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.price small{display:block;font-weight:500;font-size:12px;color:var(--ink-2)}
+.actions{display:flex;flex-wrap:wrap;gap:6px}
+.actions.main{display:grid;grid-template-columns:repeat(3,1fr)}
+.split{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px;border-top:1px solid var(--line);padding-top:10px;font-size:15px}
+.notice{display:flex;gap:10px;align-items:center;background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:10px 14px;margin-bottom:14px;overflow-wrap:anywhere}
+.notice span{flex:1}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:10px}
+.thumbs div{position:relative;aspect-ratio:1}
+.thumbs img{width:100%;height:100%;object-fit:cover;border-radius:10px;background:var(--surface-2);font-size:12px}
+.thumbs .done img{opacity:.55}
+.thumbs button,.thumbs i{position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);font-style:normal;display:grid;place-items:center;cursor:pointer}
+.thumbs i{background:var(--good);color:var(--surface)}
+ol.steps{margin:0;padding-left:22px;display:grid;gap:14px}
+ol.steps .input-btn{margin-top:8px}
+.input-btn .in{min-width:0}
+</style>
+</head>
+<body class="setup">
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4.5A1.5 1.5 0 0 1 4.5 3H12l8.5 8.5a1.8 1.8 0 0 1 0 2.5L14 20.500a1.8 1.8 0 0 1-2.5 0z"/><circle cx="7.8" cy="7.8" r="1.3"/></svg>
+      <span>Tack Sales</span>
+    </a>
+    <div class="spacer"></div>
+    <button class="btn primary app" id="new-item">+ New Item</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="setup">
+    <div class="card settings-card">
+      <h3>Already set up on another device?</h3>
+      <p class="muted small">On that device, go to <b>Settings → Copy connection link</b>, send it to yourself, and paste it here.</p>
+      <div class="input-btn"><input class="in" id="su-link" placeholder="Paste connection link" autocomplete="off" aria-label="Connection link"><button class="btn primary" id="su-link-go">Connect</button></div>
+    </div>
+    <div class="card settings-card">
+      <h3>First-time setup</h3>
+      <p class="muted small">About 10 minutes, on a computer. You only do this once.</p>
+      <ol class="steps">
+        <li>In this browser, sign in to the <b>new Gmail account</b> that will hold the photos. If you're signed in to more than one, check the picture at the top right in step 3 and switch if it's the wrong account.</li>
+        <li>Click <button class="btn small" id="su-copy">Copy script</button><br><span class="muted small">Your private key is already filled in. Don't share the script.</span></li>
+        <li>Open <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">a new Apps Script project</a>. Delete what's in the editor, paste the script, and click <b>Save</b> (the disk icon).</li>
+        <li>Click <b>Deploy → New deployment</b>. Click the gear next to "Select type" and choose <b>Web app</b>. Set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, then click <b>Deploy</b>.</li>
+        <li>Click <b>Authorize access</b> and pick the new account. Google warns that it hasn't verified the app, because it's your own script. Click <b>Advanced → Go to Untitled project</b>, tick any permission boxes, and allow it.</li>
+        <li>Copy the <b>Web app URL</b> (it ends in <code>/exec</code>) and paste it here:
+          <div class="input-btn"><input class="in" id="su-url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" aria-label="Web app URL"><button class="btn primary" id="su-url-go">Connect</button></div></li>
+      </ol>
+    </div>
+    <div class="status-line" id="su-status" role="status"></div>
+  </div>
+
+  <div class="notice hide app" id="notice" role="alert"><span></span><button class="btn small">OK</button></div>
+  <div class="card empty hide app" id="loading">Loading…</div>
+
+  <section data-view="home">
+    <div class="card hero"><div class="k">Total profit</div><div class="v" id="h-total"></div><div class="muted small" id="h-sub"></div></div>
+    <div class="stats" id="h-stats"></div>
+    <div class="nav-btns"><a class="btn primary" href="#inventory">Inventory List</a><a class="btn" href="#sold">Sold Items</a></div>
+    <div class="title-row"><h2>Profit by year and month</h2></div>
+    <div id="h-years"></div>
+  </section>
+
+  <section data-view="inventory">
+    <div class="title-row"><h2>Inventory</h2><span class="muted small" id="i-count"></span></div>
+    <input class="in search-in" id="i-search" type="search" placeholder="Search brand, type or client" aria-label="Search inventory" autocomplete="off">
+    <div id="i-list"></div>
+  </section>
+
+  <section data-view="sold">
+    <div class="title-row"><h2>Sold Items</h2><span class="muted small" id="s-count"></span></div>
+    <input class="in search-in" id="s-search" type="search" placeholder="Search brand, type or client" aria-label="Search sold items" autocomplete="off">
+    <div id="s-list"></div>
+  </section>
+
+  <section data-view="settings">
+    <div class="title-row"><h2>Settings</h2></div>
+    <form class="card settings-card" id="fee-form">
+      <h3>PayPal Goods &amp; Services fee</h3>
+      <p class="muted small">PayPal's US rate for sending and receiving money for goods and services is 2.99% with no fixed fee (November 2026). Change it here if PayPal does. PayPal <i>invoices</i> cost more: 3.49% + $0.49.</p>
+      <div class="grid g2">
+        <div><label class="f" for="fee-pct">Percent</label><div class="suffix"><input class="in" id="fee-pct" type="number" min="0" max="49" step="0.01" inputmode="decimal" required><span>%</span></div></div>
+        <div><label class="f" for="fee-fixed">Fixed fee</label><div class="prefix"><span>$</span><input class="in" id="fee-fixed" type="number" min="0" max="99" step="0.01" inputmode="decimal" required></div></div>
+      </div>
+      <button class="btn">Save fee</button>
+    </form>
+    <div class="card settings-card">
+      <h3>Use it on another device</h3>
+      <p class="muted small">Open this link once on the other phone or computer. Anyone who has it can see and change everything, so only send it to the people who use the app.</p>
+      <button class="btn" id="copy-connect">Copy connection link</button>
+    </div>
+    <div class="card settings-card">
+      <h3>Your data</h3>
+      <p class="muted small">Items and sales are kept in a private spreadsheet in your Google account. If you ever need to fix a sale, you can edit it there.</p>
+      <a class="btn" id="sheet-link" target="_blank" rel="noopener">Open spreadsheet</a>
+      <button class="btn danger" id="disconnect">Disconnect this device</button>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs app" aria-label="Sections"><div class="wrap">
+  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Profit</a>
+  <a href="#inventory" data-tab="inventory"><svg viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.500v9L12 21l-9-4.500zM3 7.500l9 4.5 9-4.500M12 12v9"/></svg>Inventory</a>
+  <a href="#sold" data-tab="sold"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.700L16 9.5"/></svg>Sold</a>
+  <a href="#settings" data-tab="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</a>
+</div></nav>
+
+<dialog id="dlg-item"><form>
+  <div class="dlg-head"><h3 id="it-title"></h3><button type="button" class="btn ghost" data-close aria-label="Close">✕</button></div>
+  <div class="dlg-body">
+    <div><label class="f" for="it-price">List Price</label><div class="prefix"><span>$</span><input class="in" id="it-price" autofocus type="number" min="0" step="0.01" inputmode="decimal" required></div></div>
+    <div><label class="f" for="it-client">Client</label><input class="in" id="it-client" list="clients" maxlength="100" autocomplete="off" required><datalist id="clients"></datalist></div>
+    <div><label class="f" for="it-brand">Brand Name</label><input class="in" id="it-brand" list="brands" maxlength="80" autocomplete="off" required><datalist id="brands"></datalist></div>
+    <div><label class="f" for="it-type">Type of Tack</label><select class="in" id="it-type" required></select></div>
+    <div id="it-other-wrap" class="hide"><label class="f" for="it-other">What type?</label><input class="in" id="it-other" maxlength="80" autocomplete="off"></div>
+    <div><label class="f" for="it-photos">Photos</label><input class="in" id="it-photos" type="file" accept="image/*" multiple><div class="thumbs" id="it-thumbs"></div></div>
+  </div>
+  <div class="dlg-foot"><div class="status-line grow" role="status"></div><button class="btn primary" id="it-save">Save</button></div>
+</form></dialog>
+
+<dialog id="dlg-gs"><form>
+  <div class="dlg-head"><h3>PayPal G&amp;S</h3><button type="button" class="btn ghost" data-close aria-label="Close">✕</button></div>
+  <div class="dlg-body">
+    <div class="muted item-name"></div>
+    <div class="grid g2">
+      <div><label class="f" for="gs-price">Agreed price</label><div class="prefix"><span>$</span><input class="in" id="gs-price" type="number" min="0" step="0.01" inputmode="decimal" required></div></div>
+      <div><label class="f" for="gs-ship">Shipping quote</label><div class="prefix"><span>$</span><input class="in" id="gs-ship" type="number" min="0" step="0.01" inputmode="decimal" required></div></div>
+    </div>
+    <div class="summary" id="gs-sum"></div>
+  </div>
+  <div class="dlg-foot"><div class="status-line grow" role="status"></div><button type="button" class="btn" id="gs-copy">Copy total</button><button class="btn primary">Save quote</button></div>
+</form></dialog>
+
+<dialog id="dlg-sold"><form>
+  <div class="dlg-head"><h3>Final Information</h3><button type="button" class="btn ghost" data-close aria-label="Close">✕</button></div>
+  <div class="dlg-body">
+    <div class="muted item-name"></div>
+    <div>Check what the buyer actually paid and change it if it was different.</div>
+    <div class="grid g2">
+      <div><label class="f" for="so-price">Item sold for</label><div class="prefix"><span>$</span><input class="in" id="so-price" type="number" min="0" step="0.01" inputmode="decimal" required></div></div>
+      <div><label class="f" for="so-ship">Shipping paid</label><div class="prefix"><span>$</span><input class="in" id="so-ship" type="number" min="0" step="0.01" inputmode="decimal" required></div></div>
+    </div>
+    <div class="why">Leave the PayPal fee out of both.</div>
+    <div><label class="f" for="so-date">Date sold</label><input class="in" id="so-date" type="date" required></div>
+    <div class="summary" id="so-sum"></div>
+    <div class="why">This moves the item to Sold Items and deletes its Google Drive photo folder.</div>
+  </div>
+  <div class="dlg-foot"><div class="status-line grow" role="status"></div><button class="btn primary">Confirm sale</button></div>
+</form></dialog>
+
+<dialog id="dlg-ret"><form>
+  <div class="dlg-head"><h3>Return to client?</h3><button type="button" class="btn ghost" data-close aria-label="Close">✕</button></div>
+  <div class="dlg-body">
+    <div class="item-name"></div>
+    <div class="muted">This takes the item off the inventory list and deletes its Google Drive photo folder. It won't be added to Sold Items.</div>
+  </div>
+  <div class="dlg-foot"><div class="status-line grow" role="status"></div><button type="button" class="btn" data-close>Cancel</button><button class="btn danger">Return item</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+'use strict';
+/* ---------- constants ---------- */
+const COMMISSION = 0.20;
+const TYPES = ['Saddle','Bridle','Headstall','Breast Collar','Bit','Reins','Halter','Saddle Pad','Girth/Cinch','Blankets','Other'];
+const CONN = 'tackSales.connection', PENDING = 'tackSales.pendingKey';
+const VIEWS = ['home','inventory','sold','settings'];
+
+/* ---------- helpers ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
+const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const money = n => '$' + r2(n).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const pad = n => String(n).padStart(2,'0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const parseISO = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const fmtDate = s => /^\d{4}-\d\d-\d\d$/.test(s) ? parseISO(s).toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'}) : s;
+const token = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2,'0')).join('');
+const sum = (list, f) => r2(list.reduce((t, x) => t + f(x), 0));
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const itemName = i => `${i.brand} ${i.type}`;
+const profitOf = s => r2(num(s.salePrice) * COMMISSION);
+const owedOf = s => r2(num(s.salePrice) - profitOf(s));
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2600); }
+async function copy(text, what){
+  try { await navigator.clipboard.writeText(text); toast(what); }
+  catch (e) { prompt('Copy this:', text); }
+}
+function notice(msg){ $('#notice span').textContent = msg; $('#notice').classList.toggle('hide', !msg); }
+
+/* What to ask the buyer for so that, after PayPal takes its cut of the whole payment, price + shipping is left. */
+function gsQuote(price, ship){
+  const {feePct, feeFixed} = D.settings, base = r2(price + ship);
+  if (base <= 0) return {base, total: 0, fee: 0};
+  // Start just below the answer and step up a cent at a time until the seller is left with the full amount.
+  let total = Math.floor((base + feeFixed) / (1 - feePct / 100) * 100) / 100;
+  while (r2(total - r2(total * feePct / 100 + feeFixed)) < base) total = r2(total + 0.01);
+  return {base, total, fee: r2(total - base)};
+}
+
+/* ---------- connection ---------- */
+let conn = null, D = null;
+try { conn = JSON.parse(localStorage.getItem(CONN)); } catch (e) { /* not connected */ }
+const validConn = c => c && /^https:\/\/script\.google\.com\/\S+\/exec$/.test(c.url) && typeof c.key === 'string' && c.key.length > 20;
+const linkFor = c => location.origin + location.pathname + '#connect=' + btoa(JSON.stringify(c));
+function parseLink(s){
+  try { const c = JSON.parse(atob(decodeURIComponent(String(s).split('#connect=')[1].trim()))); return validConn(c) ? {url: c.url, key: c.key} : null; }
+  catch (e) { return null; }
+}
+async function call(action, data = {}, c = conn){
+  let res;
+  try { res = await fetch(c.url, {method: 'POST', body: JSON.stringify({...data, action, key: c.key})}); }
+  catch (e) { throw new Error("Couldn't reach Google. Check your internet connection and try again."); }
+  let out;
+  try { out = await res.json(); }
+  catch (e) { throw new Error('Google sent back an unexpected answer. Try again in a minute. If it keeps happening, check that the script is deployed with "Who has access: Anyone".'); }
+  if (out.error === 'unauthorized') throw new Error("The key in the script doesn't match this device. Copy the script again, or use a fresh connection link.");
+  if (out.error) throw new Error(out.error);
+  return out;
+}
+let seq = 0;
+async function sync(action, data, c = conn){
+  const n = ++seq, out = await call(action, data, c);
+  if (n === seq) { D = out; render(); }   // ignore answers that arrive out of order
+  if (out.warning) notice(out.warning);
+  return out;
+}
+async function connect(c){
+  const st = $('#su-status');
+  st.className = 'status-line'; st.textContent = 'Connecting… the first time can take up to 30 seconds.';
+  $$('#setup .btn').forEach(b => b.disabled = true);
+  try {
+    D = await call('list', {}, c);
+    conn = c; localStorage.setItem(CONN, JSON.stringify(c)); localStorage.removeItem(PENDING);
+    st.textContent = ''; render(); toast('Connected');
+  } catch (e) { st.className = 'status-line err'; st.textContent = e.message; }
+  $$('#setup .btn').forEach(b => b.disabled = false);
+}
+async function refresh(){
+  if (!conn) return;
+  try { await sync('list'); notice(''); }
+  catch (e) { if (!D) $('#loading').textContent = e.message; else notice(e.message); }
+}
+
+/* ---------- rendering ---------- */
+const view = () => { const v = location.hash.slice(1); return VIEWS.includes(v) ? v : 'home'; };
+function render(){
+  document.body.classList.toggle('setup', !conn);
+  $('#setup').classList.toggle('hide', !!conn);
+  $('#loading').classList.toggle('hide', !!D);
+  $('#new-item').disabled = !D;
+  $$('section[data-view]').forEach(s => s.classList.toggle('on', !!(conn && D) && s.dataset.view === view()));
+  $$('nav.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === view()));
+  if (!conn || !D) return;
+  ({home: renderHome, inventory: renderInventory, sold: renderSold, settings: renderSettings})[view()]();
+}
+function renderHome(){
+  const sold = D.sold, now = today();
+  $('#h-total').textContent = money(sum(sold, profitOf));
+  $('#h-sub').textContent = `20% of ${money(sum(sold, s => num(s.salePrice)))} in sales, not counting shipping`;
+  const stat = (k, v) => `<div class="card stat"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  $('#h-stats').innerHTML =
+    stat('This month', money(sum(sold.filter(s => s.soldDate.slice(0,7) === now.slice(0,7)), profitOf))) +
+    stat('This year', money(sum(sold.filter(s => s.soldDate.slice(0,4) === now.slice(0,4)), profitOf))) +
+    stat('Owed to clients', money(sum(sold.filter(s => !s.paidDate), owedOf)));
+  const years = [...new Set(sold.map(s => s.soldDate.slice(0,4)))].sort().reverse();
+  $('#h-years').innerHTML = years.length ? years.map((y, i) => {
+    const inYear = sold.filter(s => s.soldDate.startsWith(y));
+    const months = [...new Set(inYear.map(s => s.soldDate.slice(0,7)))].sort().reverse();
+    return `<details class="card year" ${i ? '' : 'open'}><summary><span>${esc(y)}</span><span>${money(sum(inYear, profitOf))}</span></summary>
+      <table><thead><tr><th>Month</th><th class="num">Sold</th><th class="num">Sales</th><th class="num">Profit</th></tr></thead><tbody>${months.map(m => {
+        const l = inYear.filter(s => s.soldDate.startsWith(m));
+        return `<tr><td>${esc(parseISO(m + '-01').toLocaleDateString(undefined, {month:'long'}))}</td><td class="num">${l.length}</td><td class="num">${money(sum(l, s => num(s.salePrice)))}</td><td class="num"><b>${money(sum(l, profitOf))}</b></td></tr>`;
+      }).join('')}</tbody></table></details>`;
+  }).join('') : '<div class="card empty">Nothing sold yet. Your profit will show up here after the first sale.</div>';
+}
+const matches = (i, q) => `${i.brand} ${i.type} ${i.client}`.toLowerCase().includes(q.trim().toLowerCase());
+function renderInventory(){
+  const list = D.inventory.filter(i => matches(i, $('#i-search').value)).reverse();
+  $('#i-count').textContent = plural(D.inventory.length, 'item');
+  $('#i-list').innerHTML = list.map(i => {
+    const quoted = i.agreedPrice !== '';
+    const q = quoted && gsQuote(num(i.agreedPrice), num(i.shippingQuote));
+    const url = /^https:\/\/drive\.google\.com\//.test(i.folderUrl) ? i.folderUrl : '';
+    return `<article class="card item" data-id="${esc(i.id)}">
+      <div class="item-top"><div class="grow"><div class="name">${esc(itemName(i))}</div><div class="muted small">${esc(i.client)} · added ${esc(fmtDate(i.added))}</div></div>
+        <div class="price">${money(num(i.listPrice))}<small>listed</small></div></div>
+      ${quoted ? `<div class="example">G&amp;S quote: <b>${money(q.total)}</b> <span class="muted">(${money(num(i.agreedPrice))} + ${money(num(i.shippingQuote))} shipping + ${money(q.fee)} fee)</span></div>` : ''}
+      <div class="actions">${url ? `<a class="btn small" href="${esc(url)}" target="_blank" rel="noopener">Photos</a><button class="btn small" data-act="link">Copy photo link</button>` : ''}<button class="btn small" data-act="edit">Edit</button></div>
+      <div class="actions main"><button class="btn" data-act="gs">G&amp;S</button><button class="btn danger" data-act="ret">Returned</button><button class="btn primary" data-act="sold">Sold</button></div>
+    </article>`;
+  }).join('') || `<div class="card empty">${D.inventory.length ? 'No items match that search.' : 'No items yet. Tap <b>+ New Item</b> to add the first one.'}</div>`;
+}
+function renderSold(){
+  const list = D.sold.filter(i => matches(i, $('#s-search').value)).map((s, n) => [s, n]).sort((a, b) => b[0].soldDate.localeCompare(a[0].soldDate) || b[1] - a[1]).map(x => x[0]);
+  $('#s-count').textContent = plural(D.sold.length, 'item');
+  $('#s-list').innerHTML = list.map(s => `<article class="card item" data-id="${esc(s.id)}">
+      <div class="item-top"><div class="grow"><div class="name">${esc(itemName(s))}</div><div class="muted small">${esc(s.client)} · sold ${esc(fmtDate(s.soldDate))}</div></div>
+        <div class="price">${money(num(s.salePrice))}<small>+ ${money(num(s.shipping))} shipping</small></div></div>
+      <div class="split"><span>Your 20%: <b>${money(profitOf(s))}</b></span><label class="check"><span>Client's 80%: <b>${money(owedOf(s))}</b></span><input type="checkbox" data-paid ${s.paidDate ? 'checked' : ''}> Paid</label></div>
+    </article>`).join('') || `<div class="card empty">${D.sold.length ? 'No items match that search.' : 'Nothing sold yet.'}</div>`;
+}
+function renderSettings(){
+  if (!$('#fee-form').contains(document.activeElement)) { $('#fee-pct').value = D.settings.feePct; $('#fee-fixed').value = D.settings.feeFixed.toFixed(2); }
+  if (/^https:\/\/docs\.google\.com\//.test(D.sheetUrl)) $('#sheet-link').href = D.sheetUrl;
+}
+
+/* ---------- dialogs ---------- */
+let cur = null;      // the item the open dialog is about
+let busy = false;    // a dialog is saving
+const status = (dlg, msg, err) => { const s = $('.status-line', dlg); s.textContent = msg; s.classList.toggle('err', !!err); };
+function open(id, item){
+  const dlg = $(id); cur = item; status(dlg, '');
+  const n = $('.item-name', dlg); if (n) n.innerHTML = `<b>${esc(itemName(item))}</b> · ${esc(item.client)}`;
+  dlg.showModal(); return dlg;
+}
+$$('dialog').forEach(dlg => {
+  $$('[data-close]', dlg).forEach(b => b.onclick = () => { if (!busy) dlg.close(); });
+  dlg.addEventListener('cancel', e => { if (busy) e.preventDefault(); });
+});
+function onSubmit(id, fn){
+  const dlg = $(id);
+  $('form', dlg).addEventListener('submit', async e => {
+    e.preventDefault();
+    if (busy) return;
+    busy = true; $$('button', dlg).forEach(b => b.disabled = true); status(dlg, 'Saving…');
+    try { await fn(dlg); dlg.close(); }
+    catch (err) { status(dlg, err.message, true); }
+    busy = false; $$('button', dlg).forEach(b => b.disabled = false);
+  });
+}
+
+/* New Item / Edit */
+let photos = [];   // {file, name, url, done}
+$('#it-type').innerHTML = '<option value="">Choose…</option>' + TYPES.map(t => `<option>${esc(t)}</option>`).join('');
+function toggleOther(){ const o = $('#it-type').value === 'Other'; $('#it-other-wrap').classList.toggle('hide', !o); $('#it-other').required = o; }
+$('#it-type').onchange = toggleOther;
+function renderThumbs(){
+  $('#it-thumbs').innerHTML = photos.map((p, n) => `<div class="${p.done ? 'done' : ''}"><img src="${p.url}" alt="Photo ${n + 1}">${p.done ? '<i>✓</i>' : `<button type="button" data-n="${n}" aria-label="Remove photo ${n + 1}">✕</button>`}</div>`).join('');
+}
+$('#it-photos').onchange = e => {
+  for (const file of e.target.files) photos.push({file, name: `photo-${Date.now()}-${token(3)}`, url: URL.createObjectURL(file), done: false});
+  e.target.value = ''; renderThumbs();
+};
+$('#it-thumbs').onclick = e => { const b = e.target.closest('button'); if (b && !busy) { URL.revokeObjectURL(photos[b.dataset.n].url); photos.splice(b.dataset.n, 1); renderThumbs(); } };
+function openItem(item){
+  const isNew = !item;
+  $('#it-title').textContent = isNew ? 'New Item' : 'Edit Item';
+  $('#clients').innerHTML = [...new Set([...D.inventory, ...D.sold].map(i => i.client))].sort().map(c => `<option value="${esc(c)}">`).join('');
+  $('#brands').innerHTML = [...new Set([...D.inventory, ...D.sold].map(i => i.brand))].sort().map(c => `<option value="${esc(c)}">`).join('');
+  $('#it-price').value = isNew ? '' : item.listPrice;
+  $('#it-client').value = isNew ? '' : item.client;
+  $('#it-brand').value = isNew ? '' : item.brand;
+  const known = isNew || (TYPES.includes(item.type) && item.type !== 'Other');
+  $('#it-type').value = isNew ? '' : known ? item.type : 'Other';
+  $('#it-other').value = known ? '' : item.type;
+  toggleOther(); photos.forEach(p => URL.revokeObjectURL(p.url)); photos = []; renderThumbs();
+  open('#dlg-item', isNew ? {id: token(8), isNew: true} : item);
+}
+$('#new-item').onclick = () => openItem(null);
+/* Shrinks big phone photos so they upload quickly. Falls back to the original if the browser can't read it. */
+async function prepare(file){
+  let blob = file, ext = (file.name.match(/\.(\w+)$/) || [, 'jpg'])[1].toLowerCase();
+  try {
+    const bmp = await createImageBitmap(file), k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(bmp, 0, 0, c.width, c.height);
+    const out = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.87));
+    if (out) { blob = out; ext = 'jpg'; }
+  } catch (e) { /* keep the original */ }
+  const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = () => no(new Error("One of the photos couldn't be read. Remove it and try again.")); r.readAsDataURL(blob); });
+  return {data, ext, mime: blob.type || (/^hei[cf]$/.test(ext) ? 'image/' + ext : 'image/jpeg')};
+}
+onSubmit('#dlg-item', async dlg => {
+  const f = {id: cur.id, listPrice: $('#it-price').value, client: $('#it-client').value.trim(), brand: $('#it-brand').value.trim(),
+    type: $('#it-type').value === 'Other' ? $('#it-other').value.trim() : $('#it-type').value, added: today()};
+  if (!f.client || !f.brand || !f.type) throw new Error('Fill in every box first.');
+  await sync(cur.isNew ? 'create' : 'edit', f);
+  if (cur.isNew) { cur.isNew = false; $('#it-title').textContent = 'Edit Item'; }   // a retry now only sends what's missing
+  let n = 0;
+  for (const p of photos) {
+    n++;
+    if (p.done) continue;
+    status(dlg, `Uploading photo ${n} of ${photos.length}…`);
+    try {
+      const {data, ext, mime} = await prepare(p.file);
+      await call('photo', {id: cur.id, name: `${p.name}.${ext}`, mime, data});
+    } catch (e) { throw new Error(`The item is saved, but photo ${n} didn't upload. Tap Save to try again. (${e.message})`); }
+    p.done = true; renderThumbs();
+  }
+  toast('Saved');
+});
+
+/* G&S */
+function gsUpdate(){
+  const q = gsQuote(num($('#gs-price').value), num($('#gs-ship').value)), s = D.settings;
+  $('#gs-sum').innerHTML = `<div class="row"><span>Price + shipping</span><span>${money(q.base)}</span></div>
+    <div class="row"><span>PayPal fee (${s.feePct}%${s.feeFixed ? ' + ' + money(s.feeFixed) : ''})</span><span>${money(q.fee)}</span></div>
+    <div class="row total"><span>Ask the buyer for</span><span>${money(q.total)}</span></div>`;
+  return q;
+}
+$('#gs-price').oninput = $('#gs-ship').oninput = gsUpdate;
+$('#gs-copy').onclick = () => copy(gsUpdate().total.toFixed(2), 'Total copied');
+onSubmit('#dlg-gs', async () => { await sync('quote', {id: cur.id, agreedPrice: $('#gs-price').value, shippingQuote: $('#gs-ship').value}); toast('Quote saved'); });
+
+/* Sold: Final Information */
+function soldUpdate(){
+  const s = {salePrice: num($('#so-price').value)};
+  $('#so-sum').innerHTML = `<div class="row"><span>Your profit (20%)</span><b>${money(profitOf(s))}</b></div><div class="row"><span>Client gets (80%)</span><b>${money(owedOf(s))}</b></div>`;
+}
+$('#so-price').oninput = soldUpdate;
+onSubmit('#dlg-sold', async () => { await sync('sold', {id: cur.id, salePrice: $('#so-price').value, shipping: $('#so-ship').value, soldDate: $('#so-date').value}); toast('Moved to Sold Items'); });
+onSubmit('#dlg-ret', async () => { await sync('returned', {id: cur.id}); toast('Item returned'); });
+
+/* ---------- list buttons ---------- */
+$('#i-list').onclick = e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const item = D.inventory.find(i => i.id === b.closest('[data-id]').dataset.id); if (!item) return;
+  const quoted = item.agreedPrice !== '';
+  switch (b.dataset.act) {
+    case 'link': copy(item.folderUrl, 'Photo link copied'); break;
+    case 'edit': openItem(item); break;
+    case 'gs':
+      $('#gs-price').value = quoted ? item.agreedPrice : item.listPrice; $('#gs-ship').value = quoted ? item.shippingQuote : '';
+      gsUpdate(); open('#dlg-gs', item); break;
+    case 'sold':
+      $('#so-price').value = quoted ? item.agreedPrice : item.listPrice; $('#so-ship').value = quoted ? item.shippingQuote : 0;
+      $('#so-date').value = $('#so-date').max = today(); soldUpdate(); open('#dlg-sold', item); break;
+    case 'ret': open('#dlg-ret', item); break;
+  }
+};
+$('#s-list').onchange = async e => {
+  if (!e.target.matches('[data-paid]')) return;
+  const box = e.target; box.disabled = true;
+  try { await sync('paid', {id: box.closest('[data-id]').dataset.id, paidDate: box.checked ? today() : ''}); toast(box.checked ? 'Marked paid' : 'Marked not paid'); }
+  catch (err) { box.checked = !box.checked; notice(err.message); }
+  box.disabled = false;
+};
+$('#i-search').oninput = renderInventory;
+$('#s-search').oninput = renderSold;
+$('#notice button').onclick = () => notice('');
+
+/* ---------- settings ---------- */
+$('#fee-form').onsubmit = async e => {
+  e.preventDefault(); const b = $('button', e.target); b.disabled = true;
+  try { await sync('settings', {feePct: $('#fee-pct').value, feeFixed: $('#fee-fixed').value}); toast('Fee saved'); } catch (err) { notice(err.message); }
+  b.disabled = false;
+};
+$('#copy-connect').onclick = () => copy(linkFor(conn), 'Connection link copied');
+$('#disconnect').onclick = () => {
+  if (!confirm("Disconnect this device? Nothing is deleted, but you'll need a connection link from another device to get back in. If this is the only device, copy the connection link first.")) return;
+  localStorage.removeItem(CONN); conn = D = null; location.hash = ''; render();
+};
+
+/* ---------- first-time setup ---------- */
+function pendingKey(){ let k = localStorage.getItem(PENDING); if (!k) { k = token(24); localStorage.setItem(PENDING, k); } return k; }
+$('#su-copy').onclick = async () => {
+  try {
+    const r = await fetch('apps-script/Code.gs', {cache: 'no-store'}); if (!r.ok) throw 0;
+    copy((await r.text()).replace('PASTE-YOUR-KEY-FROM-THE-APP-HERE', pendingKey()), 'Script copied');
+  } catch (e) { toast("Couldn't load the script. Check your connection and try again."); }
+};
+const setupError = m => { const s = $('#su-status'); s.className = 'status-line err'; s.textContent = m; };
+$('#su-url-go').onclick = () => { const c = {url: $('#su-url').value.trim(), key: pendingKey()}; validConn(c) ? connect(c) : setupError('That should be the Web app URL: it starts with https://script.google.com and ends in /exec.'); };
+$('#su-link-go').onclick = () => { const c = parseLink($('#su-link').value); c ? connect(c) : setupError("That doesn't look like a connection link. Copy it again from Settings on the other device."); };
+
+/* ---------- start ---------- */
+function takeLink(){
+  if (!location.hash.startsWith('#connect=')) return false;
+  const c = parseLink(location.hash);
+  history.replaceState(null, '', location.pathname);   // keep the key out of the address bar and history
+  if (!c) { render(); if (conn) notice("That connection link didn't work. Copy it again."); else setupError("That connection link didn't work. Copy it again."); return !conn; }
+  if (conn && conn.url === c.url && conn.key === c.key) return false;
+  if (conn && !confirm('This device is already connected. Switch to the account in this link?')) return false;
+  conn = null; D = null; render(); connect(c); return true;
+}
+window.addEventListener('hashchange', () => { if (!takeLink()) { render(); scrollTo(0, 0); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && conn && !busy && !$('dialog[open]')) refresh(); });
+if (!takeLink()) { render(); refresh(); }
+})();
+</script>
+</body>
+</html>

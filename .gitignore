@@ -1,0 +1,6 @@
+# Personal data: never publish
+*.xlsx
+*.xls
+*.csv
+*.json
+.test/
