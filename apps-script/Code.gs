@@ -13,6 +13,7 @@
  */
 const SECRET = 'PASTE-YOUR-KEY-FROM-THE-APP-HERE';
 
+const VERSION = 2; // the app compares this to know when the script needs updating
 const INVENTORY = ['id', 'added', 'client', 'brand', 'type', 'listPrice', 'agreedPrice', 'shippingQuote', 'folderId', 'folderUrl'];
 const SOLD = ['id', 'soldDate', 'client', 'brand', 'type', 'listPrice', 'salePrice', 'shipping', 'paidDate'];
 const NUMERIC = ['listPrice', 'agreedPrice', 'shippingQuote', 'salePrice', 'shipping'];
@@ -27,7 +28,7 @@ function doPost(e) {
     if (!SECRET || SECRET.indexOf('PASTE-') === 0 || req.key !== SECRET) return json_({ error: 'unauthorized' });
     // Photos don't touch the spreadsheet, so they don't need to wait their turn.
     if (req.action === 'photo') return json_(addPhoto_(req));
-    const actions = { list: list_, create: create_, edit: edit_, quote: quote_, sold: sold_, returned: returned_, paid: paid_, settings: settings_ };
+    const actions = { list: list_, create: create_, edit: edit_, quote: quote_, sold: sold_, editSold: editSold_, returned: returned_, paid: paid_, settings: settings_ };
     if (!Object.prototype.hasOwnProperty.call(actions, req.action)) return json_({ error: 'Unknown action' });
     const lock = LockService.getScriptLock();
     lock.waitLock(25000);
@@ -57,7 +58,8 @@ function list_data_() {
       feePct: p.getProperty('feePct') === null ? 2.99 : Number(p.getProperty('feePct')),
       feeFixed: p.getProperty('feeFixed') === null ? 0 : Number(p.getProperty('feeFixed'))
     },
-    sheetUrl: book_().getUrl()
+    sheetUrl: book_().getUrl(),
+    version: VERSION
   };
 }
 
@@ -125,6 +127,17 @@ function returned_(req) {
   const row = find_('Inventory', INVENTORY, req.id);
   if (!row) return;
   return remove_(row);
+}
+
+function editSold_(req) {
+  const row = need_('Sold Items', SOLD, req.id);
+  row.item.client = text_(req.client, 'Client');
+  row.item.brand = text_(req.brand, 'Brand name');
+  row.item.type = text_(req.type, 'Type of tack');
+  row.item.salePrice = money_(req.salePrice, 'Item price');
+  row.item.shipping = money_(req.shipping, 'Shipping');
+  row.item.soldDate = date_(req.soldDate);
+  write_('Sold Items', SOLD, row.row, row.item);
 }
 
 function paid_(req) {

@@ -253,6 +253,17 @@ ol.steps .input-btn{margin-top:8px}
 
   <section data-view="settings">
     <div class="title-row"><h2>Settings</h2></div>
+    <div class="card settings-card hide" id="update-card">
+      <h3>Update your Google script</h3>
+      <p class="muted small">Editing sold items needs a newer version of the script in your Google account. It takes about 3 minutes, on a computer. Your items, sales and photos stay as they are.</p>
+      <ol class="steps">
+        <li>Click <button class="btn small" id="up-copy">Copy new script</button><br><span class="muted small">Your private key is already filled in. Don't share it.</span></li>
+        <li>Open <a href="https://script.google.com/home" target="_blank" rel="noopener">your Apps Script projects</a>, signed in to the Gmail account that holds the photos, and open the project you made during setup.</li>
+        <li>Delete everything in the editor, paste the new script, and click <b>Save</b> (the disk icon).</li>
+        <li>Click <b>Deploy → Manage deployments</b>, then the <b>pencil</b>. Under <b>Version</b> choose <b>New version</b>, then click <b>Deploy</b>. Don't use "New deployment", because that makes a different web address.</li>
+        <li>Come back here and <button class="btn small" id="up-check">Check again</button></li>
+      </ol>
+    </div>
     <form class="card settings-card" id="fee-form">
       <h3>PayPal Goods &amp; Services fee</h3>
       <p class="muted small">PayPal's US rate for sending and receiving money for goods and services is 2.99% with no fixed fee (November 2026). Change it here if PayPal does. PayPal <i>invoices</i> cost more: 3.49% + $0.49.</p>
@@ -269,7 +280,7 @@ ol.steps .input-btn{margin-top:8px}
     </div>
     <div class="card settings-card">
       <h3>Your data</h3>
-      <p class="muted small">Items and sales are kept in a private spreadsheet in your Google account. If you ever need to fix a sale, you can edit it there.</p>
+      <p class="muted small">Items and sales are kept in a private spreadsheet in your Google account. To fix a sale, use the Edit button in Sold Items.</p>
       <a class="btn" id="sheet-link" target="_blank" rel="noopener">Open spreadsheet</a>
       <button class="btn danger" id="disconnect">Disconnect this device</button>
     </div>
@@ -324,6 +335,24 @@ ol.steps .input-btn{margin-top:8px}
     <div class="why">This moves the item to Sold Items and deletes its Google Drive photo folder.</div>
   </div>
   <div class="dlg-foot"><div class="status-line grow" role="status"></div><button class="btn primary">Confirm sale</button></div>
+</form></dialog>
+
+<dialog id="dlg-es"><form>
+  <div class="dlg-head"><h3>Edit Sold Item</h3><button type="button" class="btn ghost" data-close aria-label="Close">✕</button></div>
+  <div class="dlg-body">
+    <div class="grid g2">
+      <div><label class="f" for="es-price">Item sold for</label><div class="prefix"><span>$</span><input class="in" id="es-price" type="number" min="0" step="0.01" inputmode="decimal" required></div></div>
+      <div><label class="f" for="es-ship">Shipping paid</label><div class="prefix"><span>$</span><input class="in" id="es-ship" type="number" min="0" step="0.01" inputmode="decimal" required></div></div>
+    </div>
+    <div class="why">Leave the PayPal or Venmo fee out of both.</div>
+    <div><label class="f" for="es-date">Date sold</label><input class="in" id="es-date" type="date" required></div>
+    <div><label class="f" for="es-client">Client</label><input class="in" id="es-client" maxlength="100" autocomplete="off" required></div>
+    <div><label class="f" for="es-brand">Brand Name</label><input class="in" id="es-brand" maxlength="80" autocomplete="off" required></div>
+    <div><label class="f" for="es-type">Type of Tack</label><input class="in" id="es-type" list="types" maxlength="80" autocomplete="off" required><datalist id="types"></datalist></div>
+    <div class="summary" id="es-sum"></div>
+    <div class="why" id="es-paid">This sale is marked Paid. If the client's amount changes, settle the difference with them.</div>
+  </div>
+  <div class="dlg-foot"><div class="status-line grow" role="status"></div><button class="btn primary">Save</button></div>
 </form></dialog>
 
 <dialog id="dlg-ret"><form>
@@ -480,9 +509,11 @@ function renderSold(){
       <div class="item-top"><div class="grow"><div class="name">${esc(itemName(s))}</div><div class="muted small">${esc(s.client)} · sold ${esc(fmtDate(s.soldDate))}</div></div>
         <div class="price">${money(num(s.salePrice))}<small>+ ${money(num(s.shipping))} shipping</small></div></div>
       <div class="split"><span>Your 20%: <b>${money(profitOf(s))}</b></span><label class="check"><span>Client's 80%: <b>${money(owedOf(s))}</b></span><input type="checkbox" data-paid ${s.paidDate ? 'checked' : ''}> Paid</label></div>
+      <div class="actions"><button class="btn small" data-edit-sold>Edit</button></div>
     </article>`).join('') || `<div class="card empty">${D.sold.length ? 'No items match that search.' : 'Nothing sold yet.'}</div>`;
 }
 function renderSettings(){
+  $('#update-card').classList.toggle('hide', !needsUpdate());
   if (!$('#fee-form').contains(document.activeElement)) { $('#fee-pct').value = D.settings.feePct; $('#fee-fixed').value = D.settings.feeFixed.toFixed(2); }
   if (/^https:\/\/docs\.google\.com\//.test(D.sheetUrl)) $('#sheet-link').href = D.sheetUrl;
 }
@@ -604,13 +635,36 @@ if (localStorage.getItem(VENMO_KIND) === 'business') $('#vm-kind').value = 'busi
 $('#vm-kind').onchange = e => { localStorage.setItem(VENMO_KIND, e.target.value); calcUpdate('vm'); };
 
 /* Sold: Final Information */
+function splitHTML(price){
+  const s = {salePrice: price};
+  return `<div class="row"><span>Your profit (20%)</span><b>${money(profitOf(s))}</b></div><div class="row"><span>Client gets (80%)</span><b>${money(owedOf(s))}</b></div>`;
+}
 function soldUpdate(){
-  const s = {salePrice: num($('#so-price').value)};
-  $('#so-sum').innerHTML = `<div class="row"><span>Your profit (20%)</span><b>${money(profitOf(s))}</b></div><div class="row"><span>Client gets (80%)</span><b>${money(owedOf(s))}</b></div>`;
+  $('#so-sum').innerHTML = splitHTML(num($('#so-price').value));
 }
 $('#so-price').oninput = soldUpdate;
 onSubmit('#dlg-sold', async () => { await sync('sold', {id: cur.id, salePrice: $('#so-price').value, shipping: $('#so-ship').value, soldDate: $('#so-date').value}); toast('Moved to Sold Items'); });
 onSubmit('#dlg-ret', async () => { await sync('returned', {id: cur.id}); toast('Item returned'); });
+
+/* Edit a sale */
+const needsUpdate = () => !(D.version >= 2);   // editing sales arrived in version 2 of the Google script
+$('#types').innerHTML = TYPES.filter(t => t !== 'Other').map(t => `<option value="${esc(t)}">`).join('');
+const esUpdate = () => { $('#es-sum').innerHTML = splitHTML(num($('#es-price').value)); };
+$('#es-price').oninput = esUpdate;
+$('#s-list').onclick = e => {
+  const b = e.target.closest('[data-edit-sold]'); if (!b) return;
+  if (needsUpdate()) { location.hash = 'settings'; toast('Update your Google script first'); return; }
+  const s = D.sold.find(i => i.id === b.closest('[data-id]').dataset.id); if (!s) return;
+  $('#es-price').value = s.salePrice; $('#es-ship').value = s.shipping; $('#es-date').value = s.soldDate; $('#es-date').max = today();
+  $('#es-client').value = s.client; $('#es-brand').value = s.brand; $('#es-type').value = s.type;
+  $('#es-paid').classList.toggle('hide', !s.paidDate);
+  esUpdate(); open('#dlg-es', s);
+};
+onSubmit('#dlg-es', async () => {
+  await sync('editSold', {id: cur.id, salePrice: $('#es-price').value, shipping: $('#es-ship').value, soldDate: $('#es-date').value,
+    client: $('#es-client').value, brand: $('#es-brand').value, type: $('#es-type').value});
+  toast('Sale updated');
+});
 
 /* ---------- list buttons ---------- */
 $('#i-list').onclick = e => {
@@ -654,12 +708,15 @@ $('#disconnect').onclick = () => {
 
 /* ---------- first-time setup ---------- */
 function pendingKey(){ let k = localStorage.getItem(PENDING); if (!k) { k = token(24); localStorage.setItem(PENDING, k); } return k; }
-$('#su-copy').onclick = async () => {
+async function copyScript(key){
   try {
     const r = await fetch('apps-script/Code.gs', {cache: 'no-store'}); if (!r.ok) throw 0;
-    copy((await r.text()).replace('PASTE-YOUR-KEY-FROM-THE-APP-HERE', pendingKey()), 'Script copied');
+    copy((await r.text()).replace('PASTE-YOUR-KEY-FROM-THE-APP-HERE', key), 'Script copied');
   } catch (e) { toast("Couldn't load the script. Check your connection and try again."); }
-};
+}
+$('#su-copy').onclick = () => copyScript(pendingKey());
+$('#up-copy').onclick = () => copyScript(conn.key);
+$('#up-check').onclick = async () => { await refresh(); if (D) toast(needsUpdate() ? 'Still the old version' : "You're up to date"); };
 const setupError = m => { const s = $('#su-status'); s.className = 'status-line err'; s.textContent = m; };
 $('#su-url-go').onclick = () => { const c = {url: $('#su-url').value.trim(), key: pendingKey()}; validConn(c) ? connect(c) : setupError('That should be the Web app URL: it starts with https://script.google.com and ends in /exec.'); };
 $('#su-link-go').onclick = () => { const c = parseLink($('#su-link').value); c ? connect(c) : setupError("That doesn't look like a connection link. Copy it again from Settings on the other device."); };
