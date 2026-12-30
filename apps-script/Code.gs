@@ -13,9 +13,9 @@
  */
 const SECRET = 'PASTE-YOUR-KEY-FROM-THE-APP-HERE';
 
-const VERSION = 2; // the app compares this to know when the script needs updating
+const VERSION = 3; // the app compares this to know when the script needs updating
 const INVENTORY = ['id', 'added', 'client', 'brand', 'type', 'listPrice', 'agreedPrice', 'shippingQuote', 'folderId', 'folderUrl'];
-const SOLD = ['id', 'soldDate', 'client', 'brand', 'type', 'listPrice', 'salePrice', 'shipping', 'paidDate'];
+const SOLD = ['id', 'soldDate', 'client', 'brand', 'type', 'listPrice', 'salePrice', 'shipping', 'paidDate', 'added'];
 const NUMERIC = ['listPrice', 'agreedPrice', 'shippingQuote', 'salePrice', 'shipping'];
 
 function doGet() {
@@ -92,6 +92,7 @@ function edit_(req) {
   item.brand = brand;
   item.type = type;
   item.listPrice = money_(req.listPrice, 'List price');
+  if (req.added) item.added = date_(req.added);
   write_('Inventory', INVENTORY, row.row, item);
   if (renamed) {
     try { DriveApp.getFolderById(item.folderId).setName(folderName_(brand, type, item.folderId)); }
@@ -117,7 +118,7 @@ function sold_(req) {
   if (!already) {
     append_('Sold Items', SOLD, {
       id: row.item.id, soldDate: date_(req.soldDate), client: row.item.client, brand: row.item.brand, type: row.item.type,
-      listPrice: row.item.listPrice, salePrice: money_(req.salePrice, 'Item price'), shipping: money_(req.shipping, 'Shipping'), paidDate: ''
+      listPrice: row.item.listPrice, salePrice: money_(req.salePrice, 'Item price'), shipping: money_(req.shipping, 'Shipping'), paidDate: '', added: row.item.added
     });
   }
   return remove_(row);
@@ -137,6 +138,7 @@ function editSold_(req) {
   row.item.salePrice = money_(req.salePrice, 'Item price');
   row.item.shipping = money_(req.shipping, 'Shipping');
   row.item.soldDate = date_(req.soldDate);
+  if (req.added !== undefined) row.item.added = req.added ? date_(req.added) : '';
   write_('Sold Items', SOLD, row.row, row.item);
 }
 
@@ -216,6 +218,8 @@ function sheet_(name, cols) {
     s = b.insertSheet(name);
     s.getRange(1, 1, 1, cols.length).setValues([cols]);
     s.setFrozenRows(1);
+  } else if (s.getLastColumn() < cols.length) {
+    s.getRange(1, 1, 1, cols.length).setValues([cols]); // a newer script added a column
   }
   return s;
 }
